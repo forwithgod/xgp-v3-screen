@@ -25,7 +25,7 @@ void ui_event_NetworkInfo(lv_event_t * e)
     lv_event_code_t event_code = lv_event_get_code(e);
 
     if(event_code == LV_EVENT_SCREEN_LOADED) {
-        _ui_screen_change(&ui_ModemInfo, LV_SCR_LOAD_ANIM_MOVE_TOP, 200, 5000, &ui_ModemInfo_screen_init);
+        xgp_ui_event_NetworkInfo();
     }
 }
 
@@ -65,7 +65,7 @@ void ui_NetworkInfo_screen_init(void)
                                            _ui_theme_color_default);
     ui_object_set_themeable_style_property(ui_txtNetworkInfo1, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_TEXT_OPA,
                                            _ui_theme_alpha_default);
-    lv_obj_set_style_text_align(ui_txtNetworkInfo1, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_txtNetworkInfo1, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_txtNetworkInfo1, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_txtModemIp = lv_label_create(ui_NetworkInfo);

@@ -10,6 +10,11 @@
 extern "C" {
 #endif
 
+void xgp_ui_event_Splash(void);
+void xgp_ui_event_SystemStatus(void);
+void xgp_ui_event_NetworkInfo(void);
+void xgp_ui_event_ModemInfo(void);
+
 #ifdef __cplusplus
 } /*extern "C"*/
 #endif

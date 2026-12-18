@@ -5,13 +5,10 @@
 
 #include "../ui.h"
 
-lv_obj_t * uic_valModemRev;
 lv_obj_t * ui_ModemInfo = NULL;
 lv_obj_t * ui_headerModemInfo = NULL;
 lv_obj_t * ui_txtModemInfo = NULL;
 lv_obj_t * ui_txtModemInfo1 = NULL;
-lv_obj_t * ui_txtModemRev = NULL;
-lv_obj_t * ui_valModemRev = NULL;
 lv_obj_t * ui_txtModemTempature = NULL;
 lv_obj_t * ui_valModemTempature = NULL;
 lv_obj_t * ui_txtModemVoltage = NULL;
@@ -20,17 +17,22 @@ lv_obj_t * ui_txtModemISP = NULL;
 lv_obj_t * ui_valModemISP = NULL;
 lv_obj_t * ui_txtModemNetworkType = NULL;
 lv_obj_t * ui_valModemNetworkType = NULL;
-lv_obj_t * ui_txtModemCQI = NULL;
-lv_obj_t * ui_valModemCQI = NULL;
-lv_obj_t * ui_txtModemAmbr = NULL;
-lv_obj_t * ui_valModemAmbr = NULL;
+lv_obj_t * ui_valModemRsrqName = NULL;
+lv_obj_t * ui_valModemRsrqValue = NULL;
+lv_obj_t * ui_valModemRsrqBar = NULL;
+lv_obj_t * ui_valModemRsrpName = NULL;
+lv_obj_t * ui_valModemRsrpValue = NULL;
+lv_obj_t * ui_valModemRsrpBar = NULL;
+lv_obj_t * ui_valModemSinrName = NULL;
+lv_obj_t * ui_valModemSinrValue = NULL;
+lv_obj_t * ui_valModemSinrBar = NULL;
 // event funtions
 void ui_event_ModemInfo(lv_event_t * e)
 {
     lv_event_code_t event_code = lv_event_get_code(e);
 
     if(event_code == LV_EVENT_SCREEN_LOADED) {
-        _ui_screen_change(&ui_ModemSignal, LV_SCR_LOAD_ANIM_MOVE_TOP, 200, 5000, &ui_ModemSignal_screen_init);
+        xgp_ui_event_ModemInfo();
     }
 }
 
@@ -70,34 +72,14 @@ void ui_ModemInfo_screen_init(void)
                                            _ui_theme_color_default);
     ui_object_set_themeable_style_property(ui_txtModemInfo1, LV_PART_MAIN | LV_STATE_DEFAULT, LV_STYLE_TEXT_OPA,
                                            _ui_theme_alpha_default);
-    lv_obj_set_style_text_align(ui_txtModemInfo1, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_align(ui_txtModemInfo1, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_txtModemInfo1, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_txtModemRev = lv_label_create(ui_ModemInfo);
-    lv_obj_set_width(ui_txtModemRev, 50);
-    lv_obj_set_height(ui_txtModemRev, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_txtModemRev, -120);
-    lv_obj_set_y(ui_txtModemRev, -30);
-    lv_obj_set_align(ui_txtModemRev, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_txtModemRev, "Rev: ");
-    lv_obj_set_style_text_align(ui_txtModemRev, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_txtModemRev, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    ui_valModemRev = lv_label_create(ui_ModemInfo);
-    lv_obj_set_width(ui_valModemRev, 250);
-    lv_obj_set_height(ui_valModemRev, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_valModemRev, 30);
-    lv_obj_set_y(ui_valModemRev, -30);
-    lv_obj_set_align(ui_valModemRev, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_valModemRev, "RM500QGLABR13XXXXXX");
-    lv_obj_set_style_text_align(ui_valModemRev, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_valModemRev, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     ui_txtModemTempature = lv_label_create(ui_ModemInfo);
     lv_obj_set_width(ui_txtModemTempature, 50);
     lv_obj_set_height(ui_txtModemTempature, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_txtModemTempature, -120);
-    lv_obj_set_y(ui_txtModemTempature, 0);
+    lv_obj_set_y(ui_txtModemTempature, 74);
     lv_obj_set_align(ui_txtModemTempature, LV_ALIGN_CENTER);
     lv_label_set_text(ui_txtModemTempature, "温度: ");
     lv_obj_set_style_text_align(ui_txtModemTempature, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -107,7 +89,7 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_width(ui_valModemTempature, 90);
     lv_obj_set_height(ui_valModemTempature, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_valModemTempature, -50);
-    lv_obj_set_y(ui_valModemTempature, 0);
+    lv_obj_set_y(ui_valModemTempature, 74);
     lv_obj_set_align(ui_valModemTempature, LV_ALIGN_CENTER);
     lv_label_set_text(ui_valModemTempature, "00.00℃");
     lv_obj_set_style_text_align(ui_valModemTempature, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -117,7 +99,7 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_width(ui_txtModemVoltage, 50);
     lv_obj_set_height(ui_txtModemVoltage, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_txtModemVoltage, 25);
-    lv_obj_set_y(ui_txtModemVoltage, 0);
+    lv_obj_set_y(ui_txtModemVoltage, 74);
     lv_obj_set_align(ui_txtModemVoltage, LV_ALIGN_CENTER);
     lv_label_set_text(ui_txtModemVoltage, "电压: ");
     lv_obj_set_style_text_align(ui_txtModemVoltage, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -127,7 +109,7 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_width(ui_valModemVoltage, 90);
     lv_obj_set_height(ui_valModemVoltage, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_valModemVoltage, 95);
-    lv_obj_set_y(ui_valModemVoltage, 0);
+    lv_obj_set_y(ui_valModemVoltage, 74);
     lv_obj_set_align(ui_valModemVoltage, LV_ALIGN_CENTER);
     lv_label_set_text(ui_valModemVoltage, "0000 mV");
     lv_obj_set_style_text_align(ui_valModemVoltage, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -137,7 +119,7 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_width(ui_txtModemISP, 50);
     lv_obj_set_height(ui_txtModemISP, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_txtModemISP, -120);
-    lv_obj_set_y(ui_txtModemISP, 30);
+    lv_obj_set_y(ui_txtModemISP, -34);
     lv_obj_set_align(ui_txtModemISP, LV_ALIGN_CENTER);
     lv_label_set_text(ui_txtModemISP, "ISP: ");
     lv_obj_set_style_text_align(ui_txtModemISP, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -147,7 +129,7 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_width(ui_valModemISP, 90);
     lv_obj_set_height(ui_valModemISP, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_valModemISP, -50);
-    lv_obj_set_y(ui_valModemISP, 30);
+    lv_obj_set_y(ui_valModemISP, -34);
     lv_obj_set_align(ui_valModemISP, LV_ALIGN_CENTER);
     lv_label_set_text(ui_valModemISP, "中国铁通");
     lv_obj_set_style_text_align(ui_valModemISP, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -157,7 +139,7 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_width(ui_txtModemNetworkType, 50);
     lv_obj_set_height(ui_txtModemNetworkType, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_txtModemNetworkType, 25);
-    lv_obj_set_y(ui_txtModemNetworkType, 30);
+    lv_obj_set_y(ui_txtModemNetworkType, -34);
     lv_obj_set_align(ui_txtModemNetworkType, LV_ALIGN_CENTER);
     lv_label_set_text(ui_txtModemNetworkType, "类型: ");
     lv_obj_set_style_text_align(ui_txtModemNetworkType, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -167,54 +149,118 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_width(ui_valModemNetworkType, 90);
     lv_obj_set_height(ui_valModemNetworkType, LV_SIZE_CONTENT);    /// 1
     lv_obj_set_x(ui_valModemNetworkType, 95);
-    lv_obj_set_y(ui_valModemNetworkType, 30);
+    lv_obj_set_y(ui_valModemNetworkType, -34);
     lv_obj_set_align(ui_valModemNetworkType, LV_ALIGN_CENTER);
     lv_label_set_text(ui_valModemNetworkType, "NR6G-SA");
     lv_obj_set_style_text_align(ui_valModemNetworkType, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_valModemNetworkType, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_txtModemCQI = lv_label_create(ui_ModemInfo);
-    lv_obj_set_width(ui_txtModemCQI, 50);
-    lv_obj_set_height(ui_txtModemCQI, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_txtModemCQI, -120);
-    lv_obj_set_y(ui_txtModemCQI, 60);
-    lv_obj_set_align(ui_txtModemCQI, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_txtModemCQI, "CQI: ");
-    lv_obj_set_style_text_align(ui_txtModemCQI, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_txtModemCQI, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_valModemRsrqName = lv_label_create(ui_ModemInfo);
+    lv_obj_set_width(ui_valModemRsrqName, 44);
+    lv_obj_set_height(ui_valModemRsrqName, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_valModemRsrqName, -120);
+    lv_obj_set_y(ui_valModemRsrqName, -7);
+    lv_obj_set_align(ui_valModemRsrqName, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_valModemRsrqName, "RSRQ");
+    lv_obj_set_style_text_align(ui_valModemRsrqName, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_valModemRsrqName, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_valModemCQI = lv_label_create(ui_ModemInfo);
-    lv_obj_set_width(ui_valModemCQI, 90);
-    lv_obj_set_height(ui_valModemCQI, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_valModemCQI, -50);
-    lv_obj_set_y(ui_valModemCQI, 60);
-    lv_obj_set_align(ui_valModemCQI, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_valModemCQI, "DL 5 UL 5");
-    lv_obj_set_style_text_align(ui_valModemCQI, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_valModemCQI, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_valModemRsrqValue = lv_label_create(ui_ModemInfo);
+    lv_obj_set_width(ui_valModemRsrqValue, 100);
+    lv_obj_set_height(ui_valModemRsrqValue, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_valModemRsrqValue, 94);
+    lv_obj_set_y(ui_valModemRsrqValue, -7);
+    lv_obj_set_align(ui_valModemRsrqValue, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_valModemRsrqValue, "-");
+    lv_obj_set_style_text_align(ui_valModemRsrqValue, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_valModemRsrqValue, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    ui_txtModemAmbr = lv_label_create(ui_ModemInfo);
-    lv_obj_set_width(ui_txtModemAmbr, 50);
-    lv_obj_set_height(ui_txtModemAmbr, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_txtModemAmbr, 25);
-    lv_obj_set_y(ui_txtModemAmbr, 60);
-    lv_obj_set_align(ui_txtModemAmbr, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_txtModemAmbr, "协商: ");
-    lv_obj_set_style_text_align(ui_txtModemAmbr, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_txtModemAmbr, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_valModemRsrqBar = lv_bar_create(ui_ModemInfo);
+    lv_bar_set_range(ui_valModemRsrqBar, 0, 100);
+    lv_bar_set_value(ui_valModemRsrqBar, 0, LV_ANIM_OFF);
+    lv_obj_set_width(ui_valModemRsrqBar, 134);
+    lv_obj_set_height(ui_valModemRsrqBar, 10);
+    lv_obj_set_x(ui_valModemRsrqBar, -27);
+    lv_obj_set_y(ui_valModemRsrqBar, -7);
+    lv_obj_set_align(ui_valModemRsrqBar, LV_ALIGN_CENTER);
+    lv_obj_set_style_bg_color(ui_valModemRsrqBar, lv_color_hex(0x2A2F3A), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_valModemRsrqBar, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_valModemRsrqBar, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_valModemRsrqBar, lv_color_hex(0x66CCFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_valModemRsrqBar, LV_OPA_COVER, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_valModemRsrqBar, 5, LV_PART_INDICATOR | LV_STATE_DEFAULT);
 
-    ui_valModemAmbr = lv_label_create(ui_ModemInfo);
-    lv_obj_set_width(ui_valModemAmbr, 90);
-    lv_obj_set_height(ui_valModemAmbr, LV_SIZE_CONTENT);    /// 1
-    lv_obj_set_x(ui_valModemAmbr, 95);
-    lv_obj_set_y(ui_valModemAmbr, 60);
-    lv_obj_set_align(ui_valModemAmbr, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_valModemAmbr, "9999/8888");
-    lv_obj_set_style_text_align(ui_valModemAmbr, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_font(ui_valModemAmbr, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
+    ui_valModemRsrpName = lv_label_create(ui_ModemInfo);
+    lv_obj_set_width(ui_valModemRsrpName, 44);
+    lv_obj_set_height(ui_valModemRsrpName, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_valModemRsrpName, -120);
+    lv_obj_set_y(ui_valModemRsrpName, 20);
+    lv_obj_set_align(ui_valModemRsrpName, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_valModemRsrpName, "RSRP");
+    lv_obj_set_style_text_align(ui_valModemRsrpName, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_valModemRsrpName, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_valModemRsrpValue = lv_label_create(ui_ModemInfo);
+    lv_obj_set_width(ui_valModemRsrpValue, 100);
+    lv_obj_set_height(ui_valModemRsrpValue, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_valModemRsrpValue, 94);
+    lv_obj_set_y(ui_valModemRsrpValue, 20);
+    lv_obj_set_align(ui_valModemRsrpValue, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_valModemRsrpValue, "-");
+    lv_obj_set_style_text_align(ui_valModemRsrpValue, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_valModemRsrpValue, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_valModemRsrpBar = lv_bar_create(ui_ModemInfo);
+    lv_bar_set_range(ui_valModemRsrpBar, 0, 100);
+    lv_bar_set_value(ui_valModemRsrpBar, 0, LV_ANIM_OFF);
+    lv_obj_set_width(ui_valModemRsrpBar, 134);
+    lv_obj_set_height(ui_valModemRsrpBar, 10);
+    lv_obj_set_x(ui_valModemRsrpBar, -27);
+    lv_obj_set_y(ui_valModemRsrpBar, 20);
+    lv_obj_set_align(ui_valModemRsrpBar, LV_ALIGN_CENTER);
+    lv_obj_set_style_bg_color(ui_valModemRsrpBar, lv_color_hex(0x2A2F3A), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_valModemRsrpBar, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_valModemRsrpBar, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_valModemRsrpBar, lv_color_hex(0x66CCFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_valModemRsrpBar, LV_OPA_COVER, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_valModemRsrpBar, 5, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+
+    ui_valModemSinrName = lv_label_create(ui_ModemInfo);
+    lv_obj_set_width(ui_valModemSinrName, 44);
+    lv_obj_set_height(ui_valModemSinrName, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_valModemSinrName, -120);
+    lv_obj_set_y(ui_valModemSinrName, 47);
+    lv_obj_set_align(ui_valModemSinrName, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_valModemSinrName, "SINR");
+    lv_obj_set_style_text_align(ui_valModemSinrName, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_valModemSinrName, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_valModemSinrValue = lv_label_create(ui_ModemInfo);
+    lv_obj_set_width(ui_valModemSinrValue, 100);
+    lv_obj_set_height(ui_valModemSinrValue, LV_SIZE_CONTENT);    /// 1
+    lv_obj_set_x(ui_valModemSinrValue, 94);
+    lv_obj_set_y(ui_valModemSinrValue, 47);
+    lv_obj_set_align(ui_valModemSinrValue, LV_ALIGN_CENTER);
+    lv_label_set_text(ui_valModemSinrValue, "-");
+    lv_obj_set_style_text_align(ui_valModemSinrValue, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_valModemSinrValue, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    ui_valModemSinrBar = lv_bar_create(ui_ModemInfo);
+    lv_bar_set_range(ui_valModemSinrBar, 0, 100);
+    lv_bar_set_value(ui_valModemSinrBar, 0, LV_ANIM_OFF);
+    lv_obj_set_width(ui_valModemSinrBar, 134);
+    lv_obj_set_height(ui_valModemSinrBar, 10);
+    lv_obj_set_x(ui_valModemSinrBar, -27);
+    lv_obj_set_y(ui_valModemSinrBar, 47);
+    lv_obj_set_align(ui_valModemSinrBar, LV_ALIGN_CENTER);
+    lv_obj_set_style_bg_color(ui_valModemSinrBar, lv_color_hex(0x2A2F3A), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_valModemSinrBar, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_valModemSinrBar, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_valModemSinrBar, lv_color_hex(0x66CCFF), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_valModemSinrBar, LV_OPA_COVER, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_valModemSinrBar, 5, LV_PART_INDICATOR | LV_STATE_DEFAULT);
 
     lv_obj_add_event_cb(ui_ModemInfo, ui_event_ModemInfo, LV_EVENT_ALL, NULL);
-    uic_valModemRev = ui_valModemRev;
 
 }
 
@@ -227,9 +273,6 @@ void ui_ModemInfo_screen_destroy(void)
     ui_headerModemInfo = NULL;
     ui_txtModemInfo = NULL;
     ui_txtModemInfo1 = NULL;
-    ui_txtModemRev = NULL;
-    uic_valModemRev = NULL;
-    ui_valModemRev = NULL;
     ui_txtModemTempature = NULL;
     ui_valModemTempature = NULL;
     ui_txtModemVoltage = NULL;
@@ -238,9 +281,14 @@ void ui_ModemInfo_screen_destroy(void)
     ui_valModemISP = NULL;
     ui_txtModemNetworkType = NULL;
     ui_valModemNetworkType = NULL;
-    ui_txtModemCQI = NULL;
-    ui_valModemCQI = NULL;
-    ui_txtModemAmbr = NULL;
-    ui_valModemAmbr = NULL;
+    ui_valModemRsrqName = NULL;
+    ui_valModemRsrqValue = NULL;
+    ui_valModemRsrqBar = NULL;
+    ui_valModemRsrpName = NULL;
+    ui_valModemRsrpValue = NULL;
+    ui_valModemRsrpBar = NULL;
+    ui_valModemSinrName = NULL;
+    ui_valModemSinrValue = NULL;
+    ui_valModemSinrBar = NULL;
 
 }

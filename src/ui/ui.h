@@ -22,11 +22,9 @@ extern "C" {
 
 #include "screens/ui_Boot.h"
 #include "screens/ui_Splash.h"
-#include "screens/ui_SystemInfo.h"
 #include "screens/ui_SystemStatus.h"
 #include "screens/ui_NetworkInfo.h"
 #include "screens/ui_ModemInfo.h"
-#include "screens/ui_ModemSignal.h"
 
 ///////////////////// VARIABLES ////////////////////
 
@@ -42,7 +40,6 @@ extern lv_obj_t * ui____initial_actions0;
 LV_IMG_DECLARE(ui_img_581822748);    // assets/hdimg-120-big-light.png
 
 // FONTS
-LV_FONT_DECLARE(ui_font_MiSans20);
 LV_FONT_DECLARE(ui_font_MiSans24);
 LV_FONT_DECLARE(ui_font_MiSans16);
 

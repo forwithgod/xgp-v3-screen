@@ -2,7 +2,173 @@
 # Copyright (C) 2025 zzzz0317
 
 import json
+import re
 import subprocess
+
+
+def _number(value):
+    if value is None:
+        return None
+    match = re.search(r"[-+]?[0-9]+(?:\.[0-9]+)?", str(value))
+    if not match:
+        return None
+    try:
+        return float(match.group(0))
+    except ValueError:
+        return None
+
+
+def format_number_short(value):
+    number = _number(value)
+    if number is None:
+        return "-"
+    if abs(number - round(number)) < 0.05:
+        return str(int(round(number)))
+    return f"{number:.1f}".rstrip("0").rstrip(".")
+
+
+def find_progress(result_progress, names):
+    for key, progress in result_progress.items():
+        norm = key.upper().replace("-", "").replace("_", "")
+        if norm in names:
+            return progress
+    return None
+
+
+def metric_bar_data(progress):
+    if progress is None:
+        return "-", "0", "0", "1"
+    value = progress.get("value")
+    minimum = progress.get("min_value")
+    maximum = progress.get("max_value")
+    unit = (progress.get("unit") or "").strip()
+    if _number(value) is None:
+        return "-", "0", "0", "1"
+    value_text = format_number_short(value)
+    min_text = format_number_short(minimum) if _number(minimum) is not None else "0"
+    max_text = format_number_short(maximum) if _number(maximum) is not None else "1"
+    if _number(maximum) is not None:
+        text = f"{value_text}/{max_text}{unit}"
+    else:
+        text = f"{value_text} {unit}".strip()
+    return text, value_text, min_text, max_text
+
+
+def get_sinr(result, result_progress, sinr_value):
+    for source in (sinr_value, result.get("SINR")):
+        value = _number(source)
+        if value is not None:
+            return value
+    for key, progress in result_progress.items():
+        if key.upper() in ("SINR", "SNR", "SSSINR", "NRSNR"):
+            value = _number(progress.get("value"))
+            if value is not None:
+                return value
+    return None
+
+
+def format_modem(item, target_keys):
+    data = item.get("modem_info", [])
+    if not isinstance(data, list) or len(data) == 0:
+        return None
+
+    result = {}
+    result_progress = {}
+    sinr_value = None
+    for entry in data:
+        if not isinstance(entry, dict):
+            continue
+        key = entry.get("key")
+        if str(key).upper() == "SINR":
+            sinr_value = str(entry.get("value", "")).strip()
+        if key in target_keys:
+            result[key] = str(entry.get("value", "")).strip()
+        elif entry.get("type") == "progress_bar" and entry.get("class") == "Cell Information":
+            sig_key = str(entry.get("key", "")).replace(" ", "")
+            if not sig_key:
+                continue
+            result_progress[sig_key] = {
+                "value": str(entry.get("value", "0")),
+                "min_value": str(entry.get("min_value", "0")),
+                "max_value": str(entry.get("max_value", "0")),
+                "unit": str(entry.get("unit", "")),
+            }
+
+    identity_keys = ("revision", "manufacturer", "name", "ISP")
+    if not any(result.get(k, "") not in ("", "unknown", "????") for k in identity_keys):
+        return None
+
+    default_value = "-"
+    sim_status = result.get("SIM Status", result.get("sim_status", "unknown"))
+    if sim_status == "miss":
+        default_value = "无SIM卡"
+
+    network_mode = (
+        result.get("network_mode")
+        or result.get("Network Mode")
+        or result.get("network_type")
+        or result.get("Network Type")
+        or "unknown"
+    )
+    for suffix in (" Mode", " mode"):
+        if suffix in network_mode:
+            network_mode = network_mode.split(suffix, 1)[0]
+            break
+
+    if result.get("ISP", "????") == "????":
+        result["ISP"] = f"{result.get('MMC', result.get('MCC', ''))}{result.get('MNC', default_value)}"
+        isp_map = {
+            "46000": "中国移动", "46002": "中国移动", "46007": "中国移动",
+            "46001": "中国联通", "46006": "中国联通", "46009": "中国联通",
+            "46003": "中国电信", "46005": "中国电信", "46011": "中国电信",
+            "46015": "中国广电",
+            "46020": "中国铁通",
+        }
+        result["ISP"] = isp_map.get(result["ISP"], result["ISP"])
+    isp_map = {
+        "China Mobile": "中国移动",
+        "China Unicom": "中国联通",
+        "China Telecom": "中国电信",
+        "China Broadnet": "中国广电",
+    }
+    if result.get("ISP") in isp_map:
+        result["ISP"] = isp_map[result["ISP"]]
+
+    sinr = get_sinr(result, result_progress, sinr_value)
+    rsrq_progress = find_progress(result_progress, ("RSRQ", "SSRSRQ"))
+    rsrp_progress = find_progress(result_progress, ("RSRP", "SSRSRP"))
+    sinr_progress = find_progress(result_progress, ("SINR", "SNR", "SSSINR", "NRSNR"))
+    rsrq_text, rsrq_val, rsrq_min, rsrq_max = metric_bar_data(rsrq_progress)
+    rsrp_text, rsrp_val, rsrp_min, rsrp_max = metric_bar_data(rsrp_progress)
+    if sinr_progress is not None:
+        sinr_text, sinr_val, sinr_min, sinr_max = metric_bar_data(sinr_progress)
+    elif sinr is not None:
+        sinr_val = format_number_short(sinr)
+        sinr_text = f"{sinr_val} dB"
+        sinr_min = "0"
+        sinr_max = "30"
+    else:
+        sinr_text, sinr_val, sinr_min, sinr_max = "-", "0", "0", "1"
+
+    return [
+        f"temperature:{result.get('temperature', default_value)}",
+        f"voltage:{result.get('voltage', default_value)}",
+        f"isp:{result.get('ISP', default_value)}",
+        f"rsrq:{rsrq_text}",
+        f"rsrqvalue:{rsrq_val}",
+        f"rsrqmin:{rsrq_min}",
+        f"rsrqmax:{rsrq_max}",
+        f"rsrp:{rsrp_text}",
+        f"rsrpvalue:{rsrp_val}",
+        f"rsrpmin:{rsrp_min}",
+        f"rsrpmax:{rsrp_max}",
+        f"sinr:{sinr_text}",
+        f"sinrvalue:{sinr_val}",
+        f"sinrmin:{sinr_min}",
+        f"sinrmax:{sinr_max}",
+        f"networkmode:{network_mode}",
+    ]
+
 
 def get_modem_info():
     try:
@@ -13,103 +179,34 @@ def get_modem_info():
             check=True
         )
         data = json.loads(result.stdout)
-    except (subprocess.CalledProcessError, json.JSONDecodeError):
-        return None
+    except (subprocess.CalledProcessError, json.JSONDecodeError, OSError):
+        return "modem_count:0"
+
     target_keys = {
-        'revision', 'temperature', 'voltage', 'connect_status',
-        'SIM Status', 'ISP', 'CQI UL', 'CQI DL', 'AMBR UL', 'AMBR DL', 'network_mode',
-        "MMC", "MCC", "MNC" # https://github.com/FUjr/QModem/pull/66
+        'revision', 'manufacturer', 'name',
+        'temperature', 'voltage', 'ISP',
+        'SIM Status', 'sim_status',
+        'network_mode', 'Network Mode', 'network_type', 'Network Type',
+        'MMC', 'MCC', 'MNC',
     }
-    
-    result = {}
-    result_progress = {}
-    result_txt = []
-    
-    data = data.get("info", [])
-    if not isinstance(data, list):
-        return None
-    if len(data) == 0:
-        return None
-    data = data[0]
-    data = data.get("modem_info", [])
-    if not isinstance(data, list):
-        return None
-    if len(data) == 0:
-        return None
-    
-    for d in data:
-        if d["key"] in target_keys:
-            result[d["key"]] = str(d["value"]).strip()
-        elif d["type"] == "progress_bar" and d["class"] == "Cell Information":
-            result_progress[str(d["key"]).replace(" ", "")] = {
-                "value": str(d["value"]),
-                "min_value": str(d["min_value"]),
-                "max_value": str(d["max_value"]),
-                "unit": str(d["unit"]),
-            }
-            
-    if result.get("network_mode", "unknown").endswith(" Mode"):
-        result["network_mode"] = result["network_mode"][:-5]
-    if result.get("ISP", "????") == "????":
-        result["ISP"] = f"{result.get('MMC', result.get('MCC', ''))}{result['MNC']}" # https://github.com/FUjr/QModem/pull/66
-        if result["ISP"] in ["46000", "46002", "46007"]:
-            result["ISP"] = "中国移动"
-        elif result["ISP"] in ["46001", "46006", "46009"]:
-            result["ISP"] = "中国联通"
-        elif result["ISP"] in ["46003", "46005", "46011"]:
-            result["ISP"] = "中国电信"
-        elif result["ISP"] in ["46015"]:
-            result["ISP"] = "中国广电"
-        elif result["ISP"] in ["46020"]:
-            result["ISP"] = "中国铁通"
-        
-    if result.get('CQI DL', '') == "":
-        result['CQI DL'] = "-"
-    if result.get('CQI UL', '') == "":
-        result['CQI UL'] = "-"
-    if result['CQI DL'] == "-" and result['CQI UL'] == "-":
-        result['CQI'] = "unknown"
-    else:
-        result['CQI'] = f"DL {result.get('CQI DL')} UL {result.get('CQI UL')}"
-        
-    if result.get('AMBR DL', '') == "":
-        result['AMBR DL'] = "-"
-    if result.get('AMBR UL', '') == "":
-        result['AMBR UL'] = "-"
-    if result['AMBR DL'] == "-" and result['AMBR UL'] == "-":
-        result['AMBR'] = "unknown"
-    else:
-        result['AMBR'] = f"{result.get('AMBR DL')}/{result.get('AMBR UL')}"
-    
-    result_txt.append(f"revision:{result.get('revision', 'unknown')}")
-    result_txt.append(f"temperature:{result.get('temperature', 'unknown')}")
-    result_txt.append(f"voltage:{result.get('voltage', 'unknown')}")
-    result_txt.append(f"connect:{result.get('connect_status', 'unknown')}")
-    result_txt.append(f"sim:{result.get('SIM Status', 'unknown')}")
-    result_txt.append(f"isp:{result.get('ISP', 'unknown')}")
-    result_txt.append(f"cqi:{result['CQI']}")
-    result_txt.append(f"ambr:{result['AMBR']}")
-    result_txt.append(f"networkmode:{result.get('network_mode', 'unknown')}")
-    
-    result_progress_keys = list(result_progress.keys())
-    
-    for i in range(3):
-        try:
-            d = result_progress_keys.pop(0)
-            result_txt.append(f"signal{i}name:{d}")
-            result_txt.append(f"signal{i}value:{result_progress[d]['value']}")
-            result_txt.append(f"signal{i}min:{result_progress[d]['min_value']}")
-            result_txt.append(f"signal{i}max:{result_progress[d]['max_value']}")
-            result_txt.append(f"signal{i}unit:{result_progress[d]['value']}/{result_progress[d]['max_value']}{result_progress[d]['unit']}")
-        except IndexError:
-            result_txt.append(f"signal{i}name:-")
-            result_txt.append(f"signal{i}value:0")
-            result_txt.append(f"signal{i}min:0")
-            result_txt.append(f"signal{i}max:0")
-            result_txt.append(f"signal{i}unit:-")
-    
-    return "\n".join(result_txt)
+
+    infos = data.get("info", [])
+    if not isinstance(infos, list):
+        infos = []
+
+    modems = []
+    for item in infos:
+        if not isinstance(item, dict):
+            continue
+        lines = format_modem(item, target_keys)
+        if lines:
+            modems.append(lines)
+
+    out = [f"modem_count:{len(modems)}"]
+    for idx, lines in enumerate(modems):
+        out.extend(f"modem{idx}_{line}" for line in lines)
+    return "\n".join(out)
+
 
 if __name__ == '__main__':
-    info = get_modem_info()
-    print(info)
+    print(get_modem_info())

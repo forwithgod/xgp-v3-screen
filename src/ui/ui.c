@@ -148,11 +148,9 @@ void ui_init(void)
     lv_disp_set_theme(dispp, theme);
     ui_Boot_screen_init();
     ui_Splash_screen_init();
-    ui_SystemInfo_screen_init();
     ui_SystemStatus_screen_init();
     ui_NetworkInfo_screen_init();
     ui_ModemInfo_screen_init();
-    ui_ModemSignal_screen_init();
     ui____initial_actions0 = lv_obj_create(NULL);
     lv_disp_load_scr(ui_Boot);
 }
@@ -161,9 +159,7 @@ void ui_destroy(void)
 {
     ui_Boot_screen_destroy();
     ui_Splash_screen_destroy();
-    ui_SystemInfo_screen_destroy();
     ui_SystemStatus_screen_destroy();
     ui_NetworkInfo_screen_destroy();
     ui_ModemInfo_screen_destroy();
-    ui_ModemSignal_screen_destroy();
 }

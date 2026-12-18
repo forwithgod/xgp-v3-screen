@@ -18,8 +18,6 @@ extern lv_obj_t * ui_ModemInfo;
 extern lv_obj_t * ui_headerModemInfo;
 extern lv_obj_t * ui_txtModemInfo;
 extern lv_obj_t * ui_txtModemInfo1;
-extern lv_obj_t * ui_txtModemRev;
-extern lv_obj_t * ui_valModemRev;
 extern lv_obj_t * ui_txtModemTempature;
 extern lv_obj_t * ui_valModemTempature;
 extern lv_obj_t * ui_txtModemVoltage;
@@ -28,12 +26,16 @@ extern lv_obj_t * ui_txtModemISP;
 extern lv_obj_t * ui_valModemISP;
 extern lv_obj_t * ui_txtModemNetworkType;
 extern lv_obj_t * ui_valModemNetworkType;
-extern lv_obj_t * ui_txtModemCQI;
-extern lv_obj_t * ui_valModemCQI;
-extern lv_obj_t * ui_txtModemAmbr;
-extern lv_obj_t * ui_valModemAmbr;
+extern lv_obj_t * ui_valModemRsrqName;
+extern lv_obj_t * ui_valModemRsrqValue;
+extern lv_obj_t * ui_valModemRsrqBar;
+extern lv_obj_t * ui_valModemRsrpName;
+extern lv_obj_t * ui_valModemRsrpValue;
+extern lv_obj_t * ui_valModemRsrpBar;
+extern lv_obj_t * ui_valModemSinrName;
+extern lv_obj_t * ui_valModemSinrValue;
+extern lv_obj_t * ui_valModemSinrBar;
 // CUSTOM VARIABLES
-extern lv_obj_t * uic_valModemRev;
 
 #ifdef __cplusplus
 } /*extern "C"*/
