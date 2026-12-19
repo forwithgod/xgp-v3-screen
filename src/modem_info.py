@@ -150,9 +150,17 @@ def format_modem(item, target_keys):
     else:
         sinr_text, sinr_val, sinr_min, sinr_max = "-", "0", "0", "1"
 
+    band_value = (result.get("Band") or result.get("band") or "").strip()
+    if band_value.isdigit():
+        band_value = "n" + band_value
+    elif band_value.lower().startswith("n"):
+        band_value = "n" + band_value[1:]
+    if band_value in ("", "unknown", "????"):
+        band_value = default_value
+
     return [
         f"temperature:{result.get('temperature', default_value)}",
-        f"voltage:{result.get('voltage', default_value)}",
+        f"band:{band_value}",
         f"isp:{result.get('ISP', default_value)}",
         f"rsrq:{rsrq_text}",
         f"rsrqvalue:{rsrq_val}",
@@ -184,7 +192,7 @@ def get_modem_info():
 
     target_keys = {
         'revision', 'manufacturer', 'name',
-        'temperature', 'voltage', 'ISP',
+        'temperature', 'Band', 'band', 'ISP',
         'SIM Status', 'sim_status',
         'network_mode', 'Network Mode', 'network_type', 'Network Type',
         'MMC', 'MCC', 'MNC',

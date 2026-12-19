@@ -230,7 +230,7 @@ static char buf_arp_count[DEFAULT_VALUE_SIZE];
 
 typedef struct {
     char temperature[DEFAULT_VALUE_SIZE];
-    char voltage[DEFAULT_VALUE_SIZE];
+    char band[DEFAULT_VALUE_SIZE];
     char isp[DEFAULT_VALUE_SIZE];
     char networkmode[DEFAULT_VALUE_SIZE];
     char rsrq[DEFAULT_VALUE_SIZE];
@@ -279,7 +279,7 @@ static void set_label_text_safe(lv_obj_t *label, const char *text)
 static void init_modem_data(modem_data_t *m)
 {
     copy_value(m->temperature, sizeof(m->temperature), UNKNOWN_VALUE_REPLACE_STRING);
-    copy_value(m->voltage, sizeof(m->voltage), UNKNOWN_VALUE_REPLACE_STRING);
+    copy_value(m->band, sizeof(m->band), UNKNOWN_VALUE_REPLACE_STRING);
     copy_value(m->isp, sizeof(m->isp), UNKNOWN_VALUE_REPLACE_STRING);
     copy_value(m->networkmode, sizeof(m->networkmode), UNKNOWN_VALUE_REPLACE_STRING);
     copy_value(m->rsrq, sizeof(m->rsrq), UNKNOWN_VALUE_REPLACE_STRING);
@@ -371,7 +371,7 @@ static void apply_active_modem_to_ui(void)
 
     modem_data_t *m = &modems[active_modem_index];
     set_label_text_safe(ui_valModemTempature, m->temperature);
-    set_label_text_safe(ui_valModemVoltage, m->voltage);
+    set_label_text_safe(ui_valModemVoltage, m->band);
     set_label_text_safe(ui_valModemISP, m->isp);
     set_label_text_safe(ui_valModemNetworkType, m->networkmode);
     set_label_text_safe(ui_valModemRsrqName, "RSRQ");
@@ -444,8 +444,8 @@ void parse_modem_info(void)
 
             if (strcmp(field, "temperature") == 0)
                 copy_value(m->temperature, sizeof(m->temperature), value);
-            else if (strcmp(field, "voltage") == 0)
-                copy_value(m->voltage, sizeof(m->voltage), value);
+            else if (strcmp(field, "band") == 0)
+                copy_value(m->band, sizeof(m->band), value);
             else if (strcmp(field, "isp") == 0)
                 copy_value(m->isp, sizeof(m->isp), value);
             else if (strcmp(field, "networkmode") == 0)

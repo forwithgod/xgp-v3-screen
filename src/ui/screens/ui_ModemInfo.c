@@ -101,7 +101,7 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_x(ui_txtModemVoltage, 25);
     lv_obj_set_y(ui_txtModemVoltage, 74);
     lv_obj_set_align(ui_txtModemVoltage, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_txtModemVoltage, "电压: ");
+    lv_label_set_text(ui_txtModemVoltage, "频段: ");
     lv_obj_set_style_text_align(ui_txtModemVoltage, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_txtModemVoltage, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -111,7 +111,7 @@ void ui_ModemInfo_screen_init(void)
     lv_obj_set_x(ui_valModemVoltage, 95);
     lv_obj_set_y(ui_valModemVoltage, 74);
     lv_obj_set_align(ui_valModemVoltage, LV_ALIGN_CENTER);
-    lv_label_set_text(ui_valModemVoltage, "0000 mV");
+    lv_label_set_text(ui_valModemVoltage, "n78");
     lv_obj_set_style_text_align(ui_valModemVoltage, LV_TEXT_ALIGN_LEFT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_valModemVoltage, &ui_font_MiSans16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
